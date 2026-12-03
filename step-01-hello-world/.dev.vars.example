@@ -1,0 +1,2 @@
+# Local secrets for `wrangler dev` go in .dev.vars (git-ignored), copied from this file.
+# Step 01 needs no secrets. Later steps add placeholders here, never real values.
