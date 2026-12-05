@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-03",
+  "main": "src/index.ts",
+  // Today's date in UTC when the step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-05",
+  // Keeps request logs in the Cloudflare dashboard, handy when a client can't connect.
+  "observability": {
+    "enabled": true
+  },
+  // The notes live in Workers KV, shared by every copy of the Worker, never in
+  // its memory. Created with: npx wrangler kv namespace create learn-mcp-step-03-notes
+  // (a namespace ID is not a secret). Tests and `wrangler dev` use a local copy.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "9f61e12459514dacb6f57492f91bf8ea"
+    }
+  ]
+}
