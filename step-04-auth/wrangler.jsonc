@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Today's date in UTC when the step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-05",
+  // Keeps request logs in the Cloudflare dashboard, handy when a client can't connect.
+  "observability": {
+    "enabled": true
+  },
+  // The notes live in Workers KV, shared by every copy of the Worker, never in
+  // its memory. Created with: npx wrangler kv namespace create learn-mcp-step-04-notes
+  // (a namespace ID is not a secret). Tests and `wrangler dev` use a local copy.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "bae99b4ad78548d0927f379386499460"
+    }
+  ],
+  // Better Auth's database: users, sessions, companies and memberships, OAuth
+  // clients, consents and signing keys. Auth data only; business data moves to
+  // Neon in step 5. Created with: npx wrangler d1 create learn-mcp-step-04-auth
+  // (a database ID is not a secret). Tables come from the SQL files in
+  // migrations/, applied with npm run db:migrate:local / db:migrate:remote.
+  // Tests and `wrangler dev` use a local copy.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "10278d8f-8725-40ec-8352-f675c8c19afc",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // The Worker's public address: Better Auth's base URL, the token issuer and
+  // (with /mcp) the token audience. Not a secret. `npm run dev` overrides it
+  // with http://localhost:8787 from .dev.vars. BETTER_AUTH_SECRET is a secret:
+  // set it with `npx wrangler secret put BETTER_AUTH_SECRET`, never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.fazilat-jahan.workers.dev"
+  }
+}
