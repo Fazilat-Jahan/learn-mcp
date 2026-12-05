@@ -1,5 +1,14 @@
-import { ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate, type McpServer } from "@modelcontextprotocol/server";
-import { getNote, listNoteSummaries, noteIdSchema, quoted, type Note } from "../notes/store";
+import { ResourceNotFoundError, ResourceTemplate, type McpServer } from "@modelcontextprotocol/server";
+import {
+  getNote,
+  listNoteSummaries,
+  newestFirst,
+  noteIdSchema,
+  quoted,
+  storageProtocolError,
+  type Note,
+  type NoteSummary,
+} from "../notes/store";
 
 // Notes as resources. A tool is called when the MODEL decides; a resource is
 // read when the APP or USER decides, for example when a rep picks a note from
@@ -23,17 +32,6 @@ function noteAsText(note: Note): string {
   ].join("\n");
 }
 
-// A storage failure, as a protocol error. A resource read has no `isError`
-// result like a tool has, so it fails with JSON-RPC -32603 (Internal error).
-// Same rule as storageError: the real error goes to the logs, never the client.
-function storageFailure(attempted: string, error: unknown): ProtocolError {
-  console.error(`notes store failed while trying to ${attempted}:`, error);
-  return new ProtocolError(
-    ProtocolErrorCode.InternalError,
-    `Couldn't ${attempted}: the notes store didn't respond. This is usually temporary; try again in a moment.`,
-  );
-}
-
 export function registerNoteResources(server: McpServer, kv: KVNamespace): void {
   server.registerResource(
     "note",
@@ -41,17 +39,16 @@ export function registerNoteResources(server: McpServer, kv: KVNamespace): void 
     // can show each note in a picker without knowing any IDs.
     new ResourceTemplate("note://{id}", {
       list: async () => {
-        let summaries;
+        let summaries: NoteSummary[];
         try {
           summaries = await listNoteSummaries(kv);
         } catch (error) {
-          throw storageFailure("list the notes", error);
+          throw storageProtocolError("list the notes", error);
         }
-        // Newest first, like list_notes. Every note in one page: fine for the
-        // KV demo; real paging arrives with Postgres in step 5.
-        summaries.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        // Every note in one page: fine for the KV demo; real paging arrives
+        // with Postgres in step 5.
         return {
-          resources: summaries.map((n) => ({
+          resources: newestFirst(summaries).map((n) => ({
             uri: uriFor(n.id),
             name: n.id,
             title: `${n.kind} note for ${quoted(n.account)} (${n.createdAt.slice(0, 10)})`,
@@ -82,7 +79,7 @@ export function registerNoteResources(server: McpServer, kv: KVNamespace): void 
       try {
         note = await getNote(kv, parsed.data);
       } catch (error) {
-        throw storageFailure(`read note ${parsed.data}`, error);
+        throw storageProtocolError(`read note ${parsed.data}`, error);
       }
       if (note === null) throw new ResourceNotFoundError(uri.href);
 

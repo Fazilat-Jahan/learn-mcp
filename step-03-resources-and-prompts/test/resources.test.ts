@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Note } from "../src/notes/store";
 import { registerNoteResources } from "../src/resources/notes";
 import { createServer } from "../src/server";
-import { callTool, rpc, type Fetcher } from "./mcp-client";
+import { callTool, mcpRequest, rpc, type Fetcher } from "./mcp-client";
 
 interface Listed {
   uri: string;
@@ -127,9 +127,34 @@ describe("list-changed notifications", () => {
     expect(onNotesChanged).toHaveBeenCalledTimes(2);
   });
 
-  // Why no end-to-end stream test here: in the test runner, the test reads the
-  // listen stream from a different request context than the create_note call
-  // that writes to it, and the Workers runtime forbids that ("Cannot perform
-  // I/O on behalf of a different request"). Under `wrangler dev` the client
-  // reads the stream, not the Worker, so it works: see the two-curl check.
+  it("delivers list_changed to an open subscriptions/listen stream", async () => {
+    // Wired exactly like src/index.ts, but built here: the listen stream, the
+    // create_note call and the reader then all belong to this test's request.
+    // (Through the Worker's own export, the stream would belong to another
+    // request, and the runtime refuses to read it from here: "Cannot perform
+    // I/O on behalf of a different request". A real client has no such issue.)
+    const handler = createMcpHandler(() => createServer({ onNotesChanged: () => handler.notify.resourcesChanged() }));
+    const fetcher: Fetcher = (request) => handler(request, env, createExecutionContext());
+
+    const listen = await fetcher(
+      mcpRequest(nextId++, "subscriptions/listen", { notifications: { resourcesListChanged: true } }),
+    );
+    expect(listen.status).toBe(200);
+    const reader = listen.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let seen = "";
+    const readUntil = async (needle: string) => {
+      while (!seen.includes(needle)) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        seen += value;
+      }
+      return seen.includes(needle);
+    };
+
+    expect(await readUntil("notifications/subscriptions/acknowledged")).toBe(true);
+    expect(seen).not.toContain("list_changed"); // nothing before a note changes
+    await callTool(nextId++, "create_note", { account: "Multan Wholesale", text: "Wants the new catalogue." }, fetcher);
+    expect(await readUntil("notifications/resources/list_changed")).toBe(true);
+    await reader.cancel();
+  });
 });

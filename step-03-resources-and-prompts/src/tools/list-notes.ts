@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   accountSchema,
   listNoteSummaries,
+  newestFirst,
   noteKindSchema,
   noteSummarySchema,
   quoted,
@@ -50,11 +51,11 @@ export function registerListNotes(server: McpServer, kv: KVNamespace): void {
         return storageError("list the notes", "Nothing was changed.", error);
       }
       const needle = account?.toLowerCase();
-      const matches = all
-        .filter((n) => needle === undefined || n.account.toLowerCase().includes(needle))
-        .filter((n) => kind === undefined || n.kind === kind)
-        // ISO timestamps sort correctly as strings.
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const matches = newestFirst(
+        all
+          .filter((n) => needle === undefined || n.account.toLowerCase().includes(needle))
+          .filter((n) => kind === undefined || n.kind === kind),
+      );
       const notes = matches.slice(0, limit);
 
       // A short summary for the chat. The full list is in structuredContent.

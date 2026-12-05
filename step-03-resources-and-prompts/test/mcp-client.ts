@@ -9,6 +9,28 @@ const META = {
   "io.modelcontextprotocol/clientCapabilities": {},
 };
 
+// Builds one MCP request as a client sends it, with the standard headers every
+// modern request carries. Host is set because a direct call skips the network,
+// so nothing fills it in, and the handler refuses requests without an allowed
+// Host (localhost or *.workers.dev) to block DNS-rebinding attacks. Mcp-Name
+// mirrors params.name (tools/call, prompts/get) or params.uri (resources/read),
+// and the server checks it against the body.
+export function mcpRequest(id: number, method: string, params: Record<string, unknown>, name?: string): Request {
+  const headers: Record<string, string> = {
+    Host: "localhost",
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+    "MCP-Protocol-Version": "2026-07-28",
+    "Mcp-Method": method,
+  };
+  if (name !== undefined) headers["Mcp-Name"] = name;
+  return new Request("http://localhost/mcp", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params: { ...params, _meta: META } }),
+  });
+}
+
 export interface ToolResponse<Structured> {
   jsonrpc: "2.0";
   id: number;
@@ -37,17 +59,7 @@ export interface ListedTool {
 // Sends tools/list, the request a client makes to learn the tools, their
 // schemas and their annotations before showing them to the model.
 export async function listTools(): Promise<ListedTool[]> {
-  const response = await exports.default.fetch("http://localhost/mcp", {
-    method: "POST",
-    headers: {
-      Host: "localhost",
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2026-07-28",
-      "Mcp-Method": "tools/list",
-    },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: META } }),
-  });
+  const response = await exports.default.fetch(mcpRequest(1, "tools/list", {}));
   const body = await response.text();
   expect(response.status, body).toBe(200);
   return (JSON.parse(body) as { result: { tools: ListedTool[] } }).result.tools;
@@ -65,26 +77,7 @@ export async function callTool<Structured>(
   args: Record<string, unknown>,
   fetcher: Fetcher = theWorker,
 ): Promise<ToolResponse<Structured>> {
-  const response = await fetcher(new Request("http://localhost/mcp", {
-    method: "POST",
-    headers: {
-      // A direct call skips the network, so nothing fills in Host. The handler
-      // refuses requests without an allowed Host (localhost or *.workers.dev
-      // by default) to block DNS-rebinding attacks.
-      Host: "localhost",
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2026-07-28",
-      "Mcp-Method": "tools/call",
-      "Mcp-Name": name,
-    },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id,
-      method: "tools/call",
-      params: { name, arguments: args, _meta: META },
-    }),
-  }));
+  const response = await fetcher(mcpRequest(id, "tools/call", { name, arguments: args }, name));
   // Read the body before asserting, so a failure shows the server's message
   // (and no response is left unread, which can stall the test runner).
   const body = await response.text();
@@ -97,25 +90,6 @@ export interface RpcResponse<Result> {
   id: number;
   result?: Result;
   error?: { code: number; message: string; data?: unknown };
-}
-
-// The standard headers every modern request carries. Mcp-Name mirrors
-// params.name (tools/call, prompts/get) or params.uri (resources/read); the
-// server checks it against the body.
-export function mcpRequest(id: number, method: string, params: Record<string, unknown>, name?: string): Request {
-  const headers: Record<string, string> = {
-    Host: "localhost",
-    "Content-Type": "application/json",
-    Accept: "application/json, text/event-stream",
-    "MCP-Protocol-Version": "2026-07-28",
-    "Mcp-Method": method,
-  };
-  if (name !== undefined) headers["Mcp-Name"] = name;
-  return new Request("http://localhost/mcp", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ jsonrpc: "2.0", id, method, params: { ...params, _meta: META } }),
-  });
 }
 
 // Sends any request (resources/list, resources/read, prompts/get, ...) and

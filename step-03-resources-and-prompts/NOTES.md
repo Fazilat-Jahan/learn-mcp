@@ -12,6 +12,8 @@ The step 02 notes server, copied as `learn-mcp-step-03` with its own KV namespac
 
 When `create_note` or `delete_note` succeeds, the server sends `notifications/resources/list_changed` through `handler.notify.resourcesChanged()`. It reaches only `subscriptions/listen` streams open on the same handler in the same copy of the Worker; that is fine here because it is only a hint to re-list, and `resources/list` always reads KV.
 
+**Who can reach it (step 03 only):** there is no sign-in yet, so anyone with the URL can list, read, create and delete these notes through the tools, the resources or the prompt. That is expected at this step and the notes are made-up test data; step 4 adds sign-in and per-user notes, and step 7 companies. Until then, don't save anything real here.
+
 ## Run locally
 
 ```bash
@@ -96,8 +98,6 @@ The same note was saved three times, because I re-sent the prompt. That is what 
 
 ## Reflection
 
-<!-- Three lines in your own words before you tag step-03-done. -->
-
-- **What I learned:** _(your words)_
-- **What was hard, and how I got past it:** _(your words)_
-- **What I will learn next on my own:** _(your words)_
+- **What I learned:** MCP has three primitives with different owners: the model picks tools, the app or user attaches resources, and the user picks prompts. The same note can now reach a chat all three ways. Note text is user data, so it is labelled "data, not instructions" in both get_note and the resource.
+- **What was hard, and how I got past it:** claude.ai and ChatGPT showed my tools but not my resources or prompt, so I used the MCP Inspector to read note:// and get summarize_notes. I also saved the same note three times by re-sending a prompt, which showed me why create_note is not idempotent.
+- **What I will learn next on my own:** How skills served over MCP (step 10) replace prompts, and how sign-in in step 4 makes each user see only their own notes.
