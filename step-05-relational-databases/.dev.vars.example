@@ -1,0 +1,21 @@
+# Local secrets for `wrangler dev`, the scripts and the tests go in .dev.vars
+# (git-ignored), copied from this file. Never put real values in this example file.
+
+# Signs Better Auth's session cookies and sign-in links. Generate your own with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# The deployed Worker gets its own, different value with: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
+
+# Overrides the deployed URL in wrangler.jsonc while running `npm run dev`.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection strings, one per branch (Neon console > your project >
+# Connect, choose the branch). Use sslmode=verify-full.
+# The dev branch: `npm run dev`, `npm run db:migrate` and `npm run db:seed` use it.
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+# The step-05 branch the deployed Worker uses. Only the scripts read it here
+# (--db=step05); the Worker gets it as its DATABASE_URL secret.
+STEP05_DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+# The step-05-test branch. `npm test` WIPES it and rebuilds it from the
+# migrations on every run, so never point it at a branch you care about.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full

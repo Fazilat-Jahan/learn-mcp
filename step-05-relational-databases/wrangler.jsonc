@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // Today's date in UTC when the step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-06",
+  // Served at learn-mcp-step-05.<subdomain>.workers.dev. Preview URLs (a
+  // public URL for every uploaded version) are off: each one would be another
+  // copy of the server with the same secrets and database.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Keeps request logs in the Cloudflare dashboard, handy when a client can't connect.
+  "observability": {
+    "enabled": true
+  },
+  // Better Auth's database: users, sessions, companies and memberships, OAuth
+  // clients, consents and signing keys. Auth data only: the business data
+  // lives in Neon Postgres (DATABASE_URL below). Created with:
+  // npx wrangler d1 create learn-mcp-step-05-auth
+  // (a database ID is not a secret). Tables come from the SQL files in
+  // migrations/, applied with npm run auth:migrate:local / auth:migrate:remote.
+  // Tests and `wrangler dev` use a local copy.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "c8d6dcff-aae7-4341-b4ad-9a322d1c150c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // The Worker's public address: Better Auth's base URL, the token issuer and
+  // (with /mcp) the token audience. Not a secret. `npm run dev` overrides it
+  // with http://localhost:8787 from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-05.fazilat-jahan.workers.dev"
+  },
+  // The secrets the Worker needs, by name only. Their values never go in this
+  // file: set them with `npx wrangler secret put <NAME>` for the deployed
+  // Worker and in .dev.vars for `npm run dev`.
+  //   BETTER_AUTH_SECRET  signs Better Auth's cookies and sign-in links
+  //   DATABASE_URL        the Neon connection string (step-05 branch when
+  //                       deployed, dev branch locally, test branch in tests)
+  // Listing them also stops `wrangler types` from typing every other line of
+  // .dev.vars (such as TEST_DATABASE_URL) as something the Worker can read.
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "DATABASE_URL"]
+  }
+}

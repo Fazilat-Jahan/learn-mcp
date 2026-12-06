@@ -85,7 +85,7 @@ If the plugins change, regenerate the schema with `npm run auth:generate` (Bette
 - `claude-isolation.png`: a second Claude account connected to the same server lists its notes and gets "There are no notes yet": it can't see my first account's notes.
 - `chatgpt.png`: in ChatGPT, the same note (`note_x36fm961cx0j`) listed and read. This proves both clients act as the same signed-in user and company: the note lives under one `org:<orgId>:user:<userId>` prefix, and each client only reaches it through a token for that user and company.
 
-Defence video: https://example.com/replace-with-my-defence-video-link
+Defence video: step-04-auth\Defense Video - step 04.mp4 
 
 ## Reflection
 
