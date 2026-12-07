@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // These scripts run in Node.js (not the Worker), which runs TypeScript
+    // directly and needs the .ts extension in relative imports.
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts"]
+}

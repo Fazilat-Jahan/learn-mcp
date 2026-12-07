@@ -1,0 +1,36 @@
+# Local secrets for `wrangler dev`, the scripts and the tests go in .dev.vars
+# (git-ignored), copied from this file. Never put real values in this example file.
+
+# Signs Better Auth's session cookies and sign-in links. Generate your own with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# The deployed Worker gets its own, different value with: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
+
+# Overrides the deployed URL in wrangler.jsonc while running `npm run dev`.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection strings, one per branch (Neon console > your project >
+# Connect, choose the branch), as the OWNER role (neondb_owner). Use
+# sslmode=verify-full. Only the Node.js scripts (migrate, seed, connector) and
+# the test setup use these. The Worker never does: it reaches Neon through
+# Hyperdrive as stockroom_connector and holds no connection string.
+# The dev-06 branch: `npm run db:migrate` and `npm run db:seed` use it, and
+# `npm run dev` takes only its host from it (it connects as the connector).
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+# The step-06 branch behind the deployed Worker's Hyperdrive config. Only the
+# scripts read it here (--db=step06).
+STEP06_DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+# The step-06-test branch. `npm test` WIPES it and rebuilds it from the
+# migrations on every run, so never point it at a branch you care about.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+
+# Passwords for stockroom_connector, the least-privilege role the Worker uses
+# (created by db/migrations/0006 with NOBYPASSRLS), one per branch. Generate
+# each with the same command as BETTER_AUTH_SECRET, then set it on its branch:
+#   npm run db:connector -- --db=<dev|step06|test>
+# npm run dev and the tests build the connector's connection string from the
+# branch's host above and these passwords, in memory; the step-06 one is also
+# the password stored in the Hyperdrive config.
+CONNECTOR_PASSWORD_DEV=replace-with-a-long-random-value
+CONNECTOR_PASSWORD_STEP06=replace-with-a-long-random-value
+CONNECTOR_PASSWORD_TEST=replace-with-a-long-random-value
