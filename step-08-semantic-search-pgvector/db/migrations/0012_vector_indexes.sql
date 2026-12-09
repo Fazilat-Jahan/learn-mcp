@@ -1,0 +1,24 @@
+-- 0012: HNSW indexes for search by meaning (book lessons 19.13 and 19.14).
+--
+-- Without an index, a search compares the question with EVERY passage of the
+-- company (an exact search) and sorts them. With a few dozen passages per
+-- company that is the fastest plan, and Postgres picks it even when this
+-- index exists: EXPLAIN on 2026-12-09 showed a sequential scan and a sort for
+-- 16 passages, and the index only when sequential scans were switched off
+-- (NOTES.md has both plans).
+--
+-- The index starts to matter at many thousands of passages per company, when
+-- reading and comparing every vector costs more than walking the graph. It
+-- finds NEAR neighbours, not always THE nearest: an approximate search, tuned
+-- with hnsw.ef_search (default 40). Row-level security and the org_id filter
+-- are applied AFTER the index returns its candidates, so with many companies
+-- in one table a company with few passages can get fewer than three back; at
+-- that size, turn on pgvector's iterative scan (SET LOCAL
+-- hnsw.iterative_scan = relaxed_order) or give the biggest companies their
+-- own database (the dedicated tier from step 7).
+--
+-- vector_cosine_ops matches the <=> operator the queries use; an index built
+-- for another distance would never be chosen. The queries ORDER BY the
+-- distance with a LIMIT, the only shape the index can serve.
+CREATE INDEX policy_passages_embedding ON policy_passages USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX products_description_embedding ON products USING hnsw (description_embedding vector_cosine_ops);

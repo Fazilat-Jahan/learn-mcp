@@ -1,0 +1,4 @@
+{
+  "@cf/baai/bge-m3": { "found": 10, "abstained": 2, "threshold": 0.52, "measured": "2026-12-09" },
+  "test-lexicon-v1": { "found": 10, "abstained": 2, "threshold": 0.3, "measured": "2026-12-09" }
+}

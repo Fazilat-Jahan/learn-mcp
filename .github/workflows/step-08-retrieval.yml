@@ -1,0 +1,36 @@
+# Step 8: the retrieval question set, on every push and pull request that
+# touches the step. It runs with the deterministic test embedder, so it needs
+# no Cloudflare login, no API token and no database: CI fails if
+# "found in the top three" or "correct abstentions" drops below
+# step-08-semantic-search-pgvector/evals/baseline.json.
+# (The real model is measured on your machine: npm run eval:retrieval.)
+name: step-08 retrieval eval
+
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run eval:retrieval -- --embedder=test
