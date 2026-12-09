@@ -1,0 +1,54 @@
+# Step 9, on every push and pull request that touches the step. Nothing here
+# needs a Cloudflare login, an API token or a database:
+#   * widgets: builds the React widgets into self-contained HTML (the build
+#     fails if a widget loads anything from the network, is over its size
+#     budget, or hands React raw HTML), then type-checks the Worker, the
+#     tests, the scripts and the widgets against the shared Zod schemas;
+#   * retrieval: step 8's question set, with the deterministic test embedder,
+#     fails if retrieval drops below evals/baseline.json.
+# The tests themselves need a Neon test branch, so they run on your machine
+# (npm test).
+name: step-09 widgets and retrieval
+
+on:
+  push:
+    paths:
+      - "step-09-generative-ui-mcp-apps/**"
+      - ".github/workflows/step-09.yml"
+  pull_request:
+    paths:
+      - "step-09-generative-ui-mcp-apps/**"
+      - ".github/workflows/step-09.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-09-generative-ui-mcp-apps
+
+jobs:
+  widgets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-09-generative-ui-mcp-apps/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run build:widgets
+      - run: npm run typecheck
+
+  retrieval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-09-generative-ui-mcp-apps/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run eval:retrieval -- --embedder=test

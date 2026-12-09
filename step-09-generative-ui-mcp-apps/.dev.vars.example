@@ -1,0 +1,52 @@
+# Local secrets for `wrangler dev`, the scripts and the tests go in .dev.vars
+# (git-ignored), copied from this file. Never put real values in this example file.
+
+# Signs Better Auth's session cookies and sign-in links. Generate your own with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# The deployed Worker gets its own, different value with: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
+
+# Overrides the deployed URL in wrangler.jsonc while running `npm run dev`.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection strings, one per branch (Neon console > your project >
+# Connect, choose the branch), as the OWNER role (neondb_owner). Use
+# sslmode=verify-full. Only the Node.js scripts (migrate, seed, connector) and
+# the test setup use these. The Worker never does: it reaches Neon through
+# Hyperdrive as stockroom_connector and holds no connection string.
+# The dev-09 branch: `npm run db:migrate` and `npm run db:seed` use it, and
+# `npm run dev` takes only its host from it (it connects as the connector).
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+# The step-09 branch behind the deployed Worker's Hyperdrive config. Only the
+# scripts read it here (--db=step09).
+STEP09_DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+# The step-09-test branch. `npm test` WIPES it and rebuilds it from the
+# migrations on every run, so never point it at a branch you care about.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
+
+# The enterprise tier's dedicated database is a second database, named
+# `enterprise`, on each of these branches. The scripts and tests build its
+# connection string from the branch's string above (same host and role, other
+# database name), so it needs no line of its own; `npm run db:migrate:all`
+# creates it on a branch where it is missing. Roles belong to the branch, so
+# stockroom_connector has ONE password per branch, covering both databases,
+# and the enterprise Hyperdrive config uses CONNECTOR_PASSWORD_STEP09 too.
+
+# Passwords for stockroom_connector, the least-privilege role the Worker uses
+# (created by db/migrations/0006 with NOBYPASSRLS), one per branch. Generate
+# each with the same command as BETTER_AUTH_SECRET, then set it on its branch:
+#   npm run db:connector -- --db=<dev|step09|test>
+# npm run dev and the tests build the connector's connection string from the
+# branch's host above and these passwords, in memory; the step-09 one is also
+# the password stored in the Hyperdrive config.
+CONNECTOR_PASSWORD_DEV=replace-with-a-long-random-value
+CONNECTOR_PASSWORD_STEP09=replace-with-a-long-random-value
+CONNECTOR_PASSWORD_TEST=replace-with-a-long-random-value
+
+# Workers AI, for `npm run embed` and `npm run eval:retrieval` only (the Worker
+# itself uses its AI binding and needs no key). A Cloudflare API token made
+# from the "Workers AI" template (Workers AI Read and Edit). Deliberately NOT
+# named CLOUDFLARE_API_TOKEN: Wrangler would pick that name up for deploys too.
+WORKERS_AI_API_TOKEN=replace-with-your-workers-ai-token
+# Your Cloudflare account ID (not a secret): npx wrangler whoami shows it.
+CLOUDFLARE_ACCOUNT_ID=replace-with-your-account-id

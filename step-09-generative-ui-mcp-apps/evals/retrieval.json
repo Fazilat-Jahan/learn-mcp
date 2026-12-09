@@ -1,0 +1,21 @@
+{
+  "about": "The retrieval question set (book lesson 19.16). Six questions per company, in a user's own words: five the company's policies answer, with the passage that must come back in the top three (document and line), and one they don't, which must abstain. Run with npm run eval:retrieval. Change a question only on purpose: the numbers are compared run to run.",
+  "companies": {
+    "al-noor": { "policies": "al-noor" },
+    "crescent": { "policies": "crescent" }
+  },
+  "questions": [
+    { "id": "A1", "company": "al-noor", "question": "What's the biggest discount we can ever give on one order?", "expect": { "document": "discounts", "line": 6 } },
+    { "id": "A2", "company": "al-noor", "question": "A shop opened a packet of tea and now wants to send it back. Is that allowed?", "expect": { "document": "returns", "line": 5 } },
+    { "id": "A3", "company": "al-noor", "question": "Do we give the customer cash when they return goods?", "expect": { "document": "returns", "line": 7 } },
+    { "id": "A4", "company": "al-noor", "question": "Can a brand-new customer buy on credit straight away?", "expect": { "document": "credit-terms", "line": 4 } },
+    { "id": "A5", "company": "al-noor", "question": "Does a big order on credit need a PO number?", "expect": { "document": "credit-terms", "line": 8 } },
+    { "id": "A6", "company": "al-noor", "question": "How many days of paid holiday do warehouse staff get each year?", "expect": "abstain" },
+    { "id": "B1", "company": "crescent", "question": "How much off can I give without asking my director?", "expect": { "document": "discounts", "line": 4 } },
+    { "id": "B2", "company": "crescent", "question": "Is there a welcome deal on a new customer's first order?", "expect": { "document": "discounts", "line": 7 } },
+    { "id": "B3", "company": "crescent", "question": "How long does a customer have to send back sealed goods?", "expect": { "document": "returns", "line": 4 } },
+    { "id": "B4", "company": "crescent", "question": "Do we charge anything extra when a customer pays an invoice late?", "expect": { "document": "credit-terms", "line": 7 } },
+    { "id": "B5", "company": "crescent", "question": "Will we pick up returned goods from the customer's shop for free?", "expect": { "document": "returns", "line": 8 } },
+    { "id": "B6", "company": "crescent", "question": "What is the wifi password for the office?", "expect": "abstain" }
+  ]
+}
