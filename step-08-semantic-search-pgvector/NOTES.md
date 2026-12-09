@@ -82,7 +82,7 @@ Every passage and product embedding is from `@cf/baai/bge-m3`.
 
 ## Project defence
 
-Defence video: step-08-semantic-search-pgvector\step-08 defence video.mp4
+Defence video: https://drive.google.com/file/d/1tkVubGOQA9RrEeB1dhcbiO_KIWDm8mRe/view?usp=sharing
 
 ## Reflection
 
