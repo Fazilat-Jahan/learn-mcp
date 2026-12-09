@@ -1,0 +1,90 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // Today's date in UTC when the step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-08",
+  // Served at learn-mcp-step-07.<subdomain>.workers.dev. Preview URLs (a
+  // public URL for every uploaded version) are off: each one would be another
+  // copy of the server with the same secrets and database.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Keeps request logs in the Cloudflare dashboard, handy when a client can't connect.
+  "observability": {
+    "enabled": true
+  },
+  // Better Auth's database: users, sessions, companies and memberships, OAuth
+  // clients, consents and signing keys. Auth data only: the business data
+  // lives in Neon Postgres, reached through HYPERDRIVE below. Created with:
+  // npx wrangler d1 create learn-mcp-step-07-auth
+  // (a database ID is not a secret). Tables come from the SQL files in
+  // migrations/, applied with npm run auth:migrate:local / auth:migrate:remote.
+  // Tests and `wrangler dev` use a local copy.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "9f57242c-26b7-4900-9839-6f878732100b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // The Worker's public address: Better Auth's base URL, the token issuer and
+  // (with /mcp) the token audience. Not a secret. `npm run dev` overrides it
+  // with http://localhost:8787 from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.fazilat-jahan.workers.dev"
+  },
+  // The business database: Neon, reached ONLY through Hyperdrive. Hyperdrive
+  // keeps a warm pool of connections next to the database, so each tool call's
+  // short-lived connection is cheap, and Neon never sees one connection per
+  // request. The config (not a secret: no password here) points at the
+  // step-07 branch's direct host as stockroom_connector, the least-privilege
+  // role from db/migrations/0006, and was created with query caching OFF:
+  //   npx wrangler hyperdrive create learn-mcp-step-07 --origin-host <direct host>
+  //     --database neondb --origin-user stockroom_connector --origin-password <...>
+  //     --caching-disabled
+  // and the enterprise one the same way as learn-mcp-step-07-enterprise with
+  // --database enterprise (same branch, so the same connector password).
+  // A query cache keys on the SQL text, not on app.tenant_id, so with caching
+  // on, two companies sending the same SELECT could get each other's rows.
+  // Locally, `npm run dev` and the tests connect this binding straight to the
+  // dev-07 or step-07-test branch as the connector (scripts/dev.ts,
+  // vitest.config.ts); there is no localConnectionString here on purpose,
+  // because it would have to hold a password.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "876d1a95aac744d79bf2bb7e08c16c22"
+    },
+    // The enterprise tier's own database: the `enterprise` database on the
+    // step-07 branch, as stockroom_connector, caching OFF, like the one above.
+    // The tenant router sends a company here only when the tenants table
+    // (db/migrations/0008) names this binding for it.
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "f2bbd074cf874754afcc489adf30e667"
+    }
+  ],
+  // Workers KV: company-scoped caches only, every key built with tenantKey()
+  // (org:<orgId>:...): the company's placement (60 s) and its settings. Not a
+  // source of truth: Neon is. Created with:
+  //   npx wrangler kv namespace create learn-mcp-step-07-cache
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "520f4cde445b46218118dfeb3b3880ba"
+    }
+  ],
+  // The secrets the Worker needs, by name only. Their values never go in this
+  // file: set them with `npx wrangler secret put <NAME>` for the deployed
+  // Worker and in .dev.vars for `npm run dev`.
+  //   BETTER_AUTH_SECRET  signs Better Auth's cookies and sign-in links
+  // There is no DATABASE_URL any more: the Worker holds no connection string.
+  // Listing the secrets also stops `wrangler types` from typing every other
+  // line of .dev.vars (the owner connection strings and connector passwords)
+  // as something the Worker can read.
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET"]
+  }
+}

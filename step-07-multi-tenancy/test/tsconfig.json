@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // Adds the cloudflare:test and cloudflare:workers modules the tests import.
+    "types": ["../worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"],
+    // global-setup.ts runs in Node.js and imports the migration runner from
+    // scripts/, which Node needs with its .ts extension.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["./**/*.ts", "../worker-configuration.d.ts"]
+}
