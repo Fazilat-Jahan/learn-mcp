@@ -1,0 +1,17 @@
+{
+  "about": "Product search questions (book lesson 19.14): needs in a customer's words, which only search by meaning can answer; product codes, which embeddings miss; and things the catalogue doesn't sell, which must abstain. npm run eval:products scores search by meaning alone, by words alone, and both merged (what find_products does), to show whether hybrid search earns its place.",
+  "questions": [
+    { "id": "P1", "query": "something for making roti", "expect": "Chakki Atta 10kg" },
+    { "id": "P2", "query": "what do we sell for washing clothes?", "expect": "Laundry Detergent 1kg" },
+    { "id": "P3", "query": "something to sweeten tea", "expect": "White Sugar 1kg" },
+    { "id": "P4", "query": "lentils that cook fast for soup", "expect": "Masoor Daal 1kg" },
+    { "id": "P5", "query": "a spice to make curry hot", "expect": "Red Chilli Powder 200g" },
+    { "id": "P6", "query": "rice for biryani", "expect": "Basmati Rice 5kg" },
+    { "id": "C1", "query": "How much is SR-1003?", "expect": "Cooking Oil 5L" },
+    { "id": "C2", "query": "Do we have SR-1007 in the catalogue?", "expect": "Masoor Daal 1kg" },
+    { "id": "C3", "query": "Tell me about product SR-1010", "expect": "Laundry Detergent 1kg" },
+    { "id": "N1", "query": "something for keeping vaccines cold", "expect": "abstain" },
+    { "id": "N2", "query": "mobile phone charger", "expect": "abstain" },
+    { "id": "N3", "query": "school uniforms for children", "expect": "abstain" }
+  ]
+}

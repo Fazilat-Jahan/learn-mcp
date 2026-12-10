@@ -1,0 +1,93 @@
+/* The order form: labels above wide controls, so it fits a narrow chat. */
+form {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  gap: 3px;
+}
+
+label,
+legend {
+  font-weight: var(--font-weight-medium, 500);
+  font-size: 13px;
+}
+
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--color-background-primary, light-dark(#fff, #1f1f1f));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+.hint {
+  color: var(--sub);
+  font-size: 12px;
+}
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px 10px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  gap: 6px;
+}
+
+.qty {
+  text-align: right;
+}
+
+.errors {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.actions .total {
+  margin: 0;
+}
+
+table.lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 6px 0 4px;
+}
+
+table.lines th,
+table.lines td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+table.lines .num {
+  text-align: right;
+}
+
+table.lines tfoot th,
+table.lines tfoot td {
+  border-bottom: 0;
+  font-weight: var(--font-weight-semibold, 600);
+}

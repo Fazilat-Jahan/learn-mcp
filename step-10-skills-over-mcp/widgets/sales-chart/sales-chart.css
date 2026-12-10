@@ -1,0 +1,160 @@
+/* The bar colour is validated (dataviz skill's validator) against a white and
+   a #191919 surface: #2563eb in light, #4f8ff7 in dark. It doesn't come from
+   the host, because hosts' "info" backgrounds are pale tints meant for text
+   boxes, too faint for a data mark. Text stays in the text colours. */
+:root {
+  --mark: light-dark(#2563eb, #4f8ff7);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.segmented button[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.chart {
+  position: relative;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+.bar {
+  fill: var(--mark);
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--sub);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--sub);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+}
+
+.hit {
+  fill: transparent;
+  outline: none;
+}
+
+.hit:focus-visible {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* Ranked bars: name on the left, bar on the right, 16px thick with an 8px
+   gap, a 4px rounded data end and a square baseline. */
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr;
+  gap: 10px;
+  align-items: center;
+  border-radius: 4px;
+}
+
+.bars .name {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.bars .track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bars .fill {
+  display: block;
+  height: 16px;
+  background: var(--mark);
+  border-radius: 0 4px 4px 0;
+}
+
+.bars .value {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 8px));
+  pointer-events: none;
+  display: grid;
+  gap: 1px;
+  padding: 6px 9px;
+  font-size: 12px;
+  background: var(--color-background-primary, light-dark(#fff, #1f1f1f));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.numbers {
+  margin-top: 10px;
+}
+
+.numbers summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.numbers table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+}
+
+.numbers th,
+.numbers td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.numbers .num {
+  text-align: right;
+}
+
+/* Forced colours (Windows high contrast): keep bars visible as system text. */
+@media (forced-colors: active) {
+  .bar {
+    fill: CanvasText;
+  }
+  .bars .fill {
+    background: CanvasText;
+  }
+}

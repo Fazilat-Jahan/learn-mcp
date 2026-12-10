@@ -1,0 +1,17 @@
+{
+  "sales_targets": [
+    { "name": "Monthly revenue", "amount": 400000, "unit": "currency", "period": "month" },
+    { "name": "Orders per month", "amount": 30, "unit": "orders", "period": "month" },
+    { "name": "Yearly revenue", "amount": 4800000, "unit": "currency", "period": "year" }
+  ],
+  "product_terms": [
+    { "product": "Basmati Rice 5kg", "terms": "Minimum order 10 bags. Up to 5% off from 50 bags, with the sales lead's approval." },
+    { "product": "Cooking Oil 5L", "terms": "No discount on oil: margins are too thin. Delivery within 3 days in Lahore." },
+    { "product": "Banaspati Ghee 1kg", "terms": "No discount on ghee. Sold in cartons of 12 only." }
+  ],
+  "sign_off_steps": [
+    "Sales lead checks the figures against the month's invoices.",
+    "Finance confirms any order above the large-sale threshold was paid or is on approved credit.",
+    "Managing director approves the review before it goes to the team."
+  ]
+}

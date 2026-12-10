@@ -1,0 +1,15 @@
+{
+  "sales_targets": [
+    { "name": "Monthly revenue", "amount": 350000, "unit": "currency", "period": "month" },
+    { "name": "New customers per quarter", "amount": 3, "unit": "customers", "period": "quarter" }
+  ],
+  "product_terms": [
+    { "product": "Basmati Rice 5kg", "terms": "Extra 2% off from 100 bags, within the 15% discount limit." },
+    { "product": "Chakki Atta 10kg", "terms": "Extra 2% off from 100 bags. Free delivery above 200 bags." },
+    { "product": "Black Tea 900g", "terms": "Sold in cartons of 24. New customers get a 10% welcome discount on the first order." }
+  ],
+  "sign_off_steps": [
+    "Sales director reviews the numbers and the target comparison.",
+    "Accounts checks that every discount on the month's large orders has an approver's name."
+  ]
+}

@@ -1,0 +1,70 @@
+/* The orders table: scrolls inside the widget past ~12 rows, with a sticky
+   header, so a long list doesn't push the chat away. */
+.table-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+/* Header buttons sort the column; they look like plain header text. */
+button.sort {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--ink);
+}
+
+.ref,
+.date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.city {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.actions .status {
+  margin: 0;
+}

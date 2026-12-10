@@ -1,0 +1,5 @@
+{
+  // The preview host runs in the browser, like the widgets.
+  "extends": "../widgets/tsconfig.json",
+  "include": ["./**/*.ts", "../src/schemas/**/*.ts", "../src/widgets/html.generated.ts"]
+}
